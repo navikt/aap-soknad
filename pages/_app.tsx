@@ -14,6 +14,8 @@ import { NavDecorator } from 'components/NavDecorator/NavDecorator';
 import { DecoratorLocale } from '@navikt/nav-dekoratoren-moduler';
 import Faro from 'components/Faro';
 import ErrorBoundary from 'components/ErrorBoundary';
+import { FeatureFlagProvider } from 'context/UnleashContext';
+import type { Flags } from 'lib/services/unleash/unleashToggles';
 
 const getLocaleOrFallback = (locale?: string) => {
   if (locale && SUPPORTED_LOCALE.includes(locale)) {
@@ -23,7 +25,7 @@ const getLocaleOrFallback = (locale?: string) => {
   return 'nb';
 };
 
-const CustomApp = ({ Component, pageProps }: AppProps) => {
+const CustomApp = ({ Component, pageProps }: AppProps<{ flags?: Flags }>) => {
   const router = useRouter();
   const locale = getLocaleOrFallback(router.locale);
 
@@ -42,7 +44,9 @@ const CustomApp = ({ Component, pageProps }: AppProps) => {
                 <title>Søknad om arbeidsavklaringspenger (AAP)</title>
               </Head>
               <Faro collectorUrl={process.env.NAIS_FRONTEND_TELEMETRY_COLLECTOR_URL} />
-              <Component {...pageProps} />
+              <FeatureFlagProvider flags={pageProps.flags}>
+                <Component {...pageProps} />
+              </FeatureFlagProvider>
             </StepWizardProvider>
           </NavDecorator>
         </AppStateContextProvider>

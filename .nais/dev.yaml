@@ -3,3 +3,4 @@ ingresses:
   - "https://aap-soknad.ansatt.dev.nav.no/aap/soknad"
 externals:
   - "dekoratoren.dev.nav.no"
+  - "aap-unleash-api.nav.cloud.nais.io"
