@@ -18,14 +18,14 @@ describe('beskyttetSide med funksjonsflagg', () => {
   beforeEach(() => {
     vi.resetAllMocks();
     vi.mocked(isMock).mockReturnValue(true);
-    vi.mocked(getAllFlags).mockReturnValue({ TestFlag: true });
+    vi.mocked(getAllFlags).mockReturnValue({ Under18: true });
   });
 
   it('legger til vurderte flagg og beholder sidens props i mockmodus', async () => {
     const handler = vi.fn().mockResolvedValue({ props: { person: { navn: 'Test' } } });
 
     expect(await beskyttetSide(handler)(context)).toEqual({
-      props: { person: { navn: 'Test' }, flags: { TestFlag: true } },
+      props: { person: { navn: 'Test' }, flags: { Under18: true } },
     });
     expect(validateToken).not.toHaveBeenCalled();
   });
@@ -37,7 +37,7 @@ describe('beskyttetSide med funksjonsflagg', () => {
     const handler = vi.fn().mockResolvedValue({ props: Promise.resolve({ person: {} }) });
 
     expect(await beskyttetSide(handler)(context)).toEqual({
-      props: { person: {}, flags: { TestFlag: true } },
+      props: { person: {}, flags: { Under18: true } },
     });
   });
 
