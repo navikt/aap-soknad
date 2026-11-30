@@ -261,10 +261,9 @@ export const FileInputInnsending = (props: FileInputProps) => {
             <BodyShort>{'eller'}</BodyShort>
             <label htmlFor={inputId} aria-labelledby={props.id}>
               <span
-                className={[
-                  styles.fileInputButton,
-                  'navds-button navds-button__inner navds-body-short navds-button--secondary',
-                ].join(' ')}
+                className={`${
+                  styles.fileInputButton
+                } navds-button navds-button__inner navds-body-short navds-button--secondary`}
                 role={'button'}
                 aria-controls={inputId}
                 tabIndex={0}
