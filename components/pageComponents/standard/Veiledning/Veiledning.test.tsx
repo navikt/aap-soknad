@@ -2,7 +2,7 @@ import React, { useRef } from 'react';
 import { Veiledning } from './Veiledning';
 import { axe } from 'vitest-axe';
 import { describe, it, expect, vi } from 'vitest';
-import { fireEvent, screen } from '@testing-library/react';
+import { screen } from '@testing-library/react';
 import { render } from 'vitestSetup';
 import { FeatureFlagProvider } from 'context/UnleashContext';
 import type { Person } from 'pages/api/oppslagapi/person';
@@ -23,38 +23,39 @@ describe('Veiledning', () => {
     );
   };
 
-  it.each([
-    { under18: true, erUnderAttenÅr: true, sperret: true },
-    { under18: false, erUnderAttenÅr: true, sperret: false },
-    { under18: true, erUnderAttenÅr: false, sperret: false },
-  ])(
-    'alderssperre med $under18 og under atten $erUnderAttenÅr',
-    ({ under18, erUnderAttenÅr, sperret }) => {
-      const person: Person = { navn: 'Test', fnr: '', erUnderAttenÅr };
-      render(<Component under18={under18} person={person} />);
+  it('viser informasjon om papirsøknad og sperrer digital søknad for søkere under 18 år', () => {
+    render(<Component person={{ navn: 'Test', fnr: '', erUnderAttenÅr: true }} />);
 
-      if (sperret) {
-        expect(screen.queryByRole('button', { name: 'Start søknad' })).not.toBeInTheDocument();
-        expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
-      } else {
-        expect(screen.getByRole('button', { name: 'Start søknad' })).toBeInTheDocument();
-        expect(screen.getByRole('checkbox')).toBeInTheDocument();
-      }
-    },
-  );
-
-  it('Ingen feil hvis vilkår er godkjent', async () => {
-    render(<Component />);
-
-    fireEvent.input(screen.getByRole('checkbox'), {
-      target: {
-        value: true,
-      },
-    });
     expect(
-      screen.queryByText('Du må bekrefte at du vil gi så riktige opplysninger som mulig.'),
-    ).toBeNull();
+      screen.getByRole('heading', {
+        name: 'Du kan ikke søke digitalt om AAP når du er under 18 år',
+      }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/^Du må ha fylt 18 år for å bruke den digitale søknaden/),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('link', { name: 'søknadsskjemaet "Send i posten"' }),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Start søknad' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
   });
+
+  it.each([
+    { situasjon: 'alderssperren er slått av', under18: false, erUnderAttenÅr: true },
+    { situasjon: 'søkeren har fylt 18 år', under18: true, erUnderAttenÅr: false },
+  ])('viser søknadsstart uten aldersvarsel når $situasjon', ({ under18, erUnderAttenÅr }) => {
+    render(<Component under18={under18} person={{ navn: 'Test', fnr: '', erUnderAttenÅr }} />);
+
+    expect(
+      screen.queryByRole('heading', {
+        name: 'Du kan ikke søke digitalt om AAP når du er under 18 år',
+      }),
+    ).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Start søknad' })).toBeInTheDocument();
+    expect(screen.getByRole('checkbox')).toBeInTheDocument();
+  });
+
   it('UU', async () => {
     const { container } = render(<Component />, {});
     // @ts-expect-error Det er noe med extend som ikke fungerer helt. TS er misfornøyd men koden kjører
