@@ -8,12 +8,13 @@ import metrics from 'utils/metrics';
 import { scrollRefIntoView } from 'utils/dom';
 import { SOKNAD_VERSION, SoknadContextState } from 'context/soknadcontext/soknadContext';
 import { hentMellomlagring } from 'pages/api/mellomlagring/les';
-import { isDev, isFunctionalTest } from 'utils/environments';
+import { isFunctionalTest } from 'utils/environments';
 import { logError, logInfo } from 'lib/utils/logger';
 import { getPerson, Person } from 'pages/api/oppslagapi/person';
 import { mellomLagreSøknad } from 'hooks/useDebounceLagreSoknad';
 import { sporSkjemaHendelse } from '../lib/utils/umami';
 import { Events } from '@navikt/analytics-types';
+import { unleashService } from 'lib/services/unleash/unleashService';
 
 interface PageProps {
   person: Person;
@@ -111,14 +112,9 @@ export const getServerSideProps = beskyttetSide(
 
     stopTimer();
 
-    const fortsettForBrukereOverAtten = () => {
-      if (isDev()) {
-        return person.erUnderAttenÅr === false;
-      }
-      return true;
-    };
+    const sperretForUnderAtten = unleashService.isEnabled('Under18') && person.erUnderAttenÅr;
 
-    if (activeIndex && !isFunctionalTest() && fortsettForBrukereOverAtten()) {
+    if (activeIndex && !isFunctionalTest() && !sperretForUnderAtten) {
       logInfo('Starter påbegynt søknad');
       return {
         redirect: {

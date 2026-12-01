@@ -35,7 +35,7 @@ const requiredVedlegg = [
   },
   {
     type: 'LØNN_OG_ANDRE_GODER',
-    // eslint-disable-next-line max-len
+     
     description: 'Dokumentasjon av ekstra utbetalinger fra arbeidsgiver',
   },
   {

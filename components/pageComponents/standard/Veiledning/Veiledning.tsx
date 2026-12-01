@@ -14,7 +14,7 @@ import { IntroduksjonTekst } from '../../../IntroduksjonTekst/IntroduksjonTekst'
 import { FormattedMessage, useIntl } from 'react-intl';
 import { FormEvent, RefObject, useState } from 'react';
 import { Person } from 'pages/api/oppslagapi/person';
-import { isProduction } from 'utils/environments';
+import { useFeatureFlag } from 'context/UnleashContext';
 
 interface VeiledningProps {
   person?: Person;
@@ -31,6 +31,7 @@ export const Veiledning = ({
   onSubmit,
 }: VeiledningProps) => {
   const { formatMessage } = useIntl();
+  const sperrUnderAtten = useFeatureFlag('Under18');
   const [errorMessage, setErrorMessage] = useState<string | undefined>(undefined);
   const [confirmation, setConfirmation] = useState(false);
 
@@ -67,7 +68,7 @@ export const Veiledning = ({
           )}
         </div>
 
-        {person?.erUnderAttenÅr && !isProduction() ? (
+        {person?.erUnderAttenÅr && sperrUnderAtten ? (
           <InfoCard>
             <InfoCard.Header>
               <InfoCard.Title>
